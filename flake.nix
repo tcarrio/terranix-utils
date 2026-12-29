@@ -36,7 +36,13 @@
       # registry's versions govern, the fork rides dev_override).
       mkTerranixModules = { localName, source, version ? null }:
         let
-          mk = { localName ? localName, source ? source, providerVersion ? version }: {
+          # aliases: inner pattern defaults must not self-reference
+          # (nix resolves `localName ? localName` to the inner arg =>
+          # infinite recursion, hit live 2026-12-29)
+          l = localName;
+          s = source;
+          v = version;
+          mk = { localName ? l, source ? s, providerVersion ? v }: {
             terraform.required_providers.${localName} =
               if providerVersion == null
               then { inherit source; }
